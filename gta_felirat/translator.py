@@ -33,6 +33,8 @@ KEY_ENV_VARS = {"deepl": "DEEPL_API_KEY", "claude": "ANTHROPIC_API_KEY", "openai
 # „auto” esetén ebben a sorrendben választunk abból, amihez van kulcs
 AUTO_PRIORITY = ("deepl", "claude", "openai")
 TRANSLATOR_NAMES = ("auto", "deepl", "claude", "openai", "google")
+ANTHROPIC_KEY_PREFIX = "sk-ant-"
+OPENAI_KEY_PREFIX = "sk-"
 _BRAND_LABELS = {"deepl": "DeepL", "claude": "Claude (Anthropic)", "openai": "ChatGPT (OpenAI)"}
 
 _SpeakerLine = tuple[str, str]  # (beszélő vagy nyelvi megjegyzés – lehet üres, a kimondott szöveg)
@@ -80,6 +82,19 @@ def resolve_key(name: str, session_keys: Mapping[str, str]) -> str:
     if session:
         return session
     return os.environ.get(KEY_ENV_VARS.get(name, ""), "").strip()
+
+
+def key_owner(key: str) -> str:
+    """Melyik szolgáltatásé a kulcs a formája alapján (az „Automatikus” fordító Mentés gombjához).
+
+    Az Anthropic-kulcs sk-ant-, az OpenAI-kulcs sk- előtagú; a DeepL-kulcs egy UUID (ingyenesnél :fx végű).
+    """
+    key = key.strip()
+    if key.startswith(ANTHROPIC_KEY_PREFIX):
+        return "claude"
+    if key.startswith(OPENAI_KEY_PREFIX):
+        return "openai"
+    return "deepl"
 
 
 def resolve_backend_name(name: str, session_keys: Mapping[str, str]) -> str:

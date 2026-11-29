@@ -58,6 +58,25 @@ def test_language_switch_keeps_other_windows_under_the_root_alive(window):
     overlay.destroy()
 
 
+@pytest.mark.parametrize("key, expected", [
+    ("0a1b2c3d-0000-1111-2222-333344445555:fx", "deepl"),
+    ("sk-ant-api03-abc", "claude"),
+])
+def test_saving_a_key_in_auto_mode_reaches_the_translator(window, monkeypatch, key, expected):
+    # Valós hiba: „Automatikus” fordítónál (ez az alapbeállítás) a Mentés gomb semmit sem csinált,
+    # így a kimerült DeepL-kulcs helyett beírt új kulcsot a program sosem kapta meg
+    saved = []
+    monkeypatch.setattr(window, "_callbacks",
+                        replace(window._callbacks, on_session_key=lambda name, value: saved.append((name, value))))
+    window.sync(AppConfig(ui_language="en", translator="auto"))
+    window._key.set(f"  {key} ")
+
+    window._on_key()
+
+    assert saved == [(expected, key)]
+    assert window._key.get() == ""
+
+
 def test_keeping_the_overlay_on_top_does_not_raise_it_through_tk(window, monkeypatch):
     # Valós hiba: a Tk lift() előtérbe hozta a réteget, és másodpercenként elvette a billentyűzetet
     # a beállítóablaktól, így nem lehetett a mezőibe írni

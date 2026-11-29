@@ -201,6 +201,16 @@ def test_request_the_service_rejects_is_not_sent_again(fake_post, clock, status)
     assert clock.sleeps == []
 
 
+def test_used_up_deepl_quota_says_a_new_key_is_needed(fake_post):
+    _, responses = fake_post
+    responses.append(FakeResponse(456))
+
+    with pytest.raises(BackendError, match="HTTP 456") as err:
+        DeepLBackend("abc:fx", find_language("hu")).translate("Hi.")
+
+    assert "quota" in str(err.value).lower()
+
+
 def test_bad_key_gives_clear_error_without_leaking_key(fake_post):
     _, responses = fake_post
     responses.append(FakeResponse(401))

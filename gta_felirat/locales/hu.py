@@ -140,6 +140,7 @@ MESSAGES: dict[str, str] = {
     # Fordítószolgáltatások
     "backend.network_error": "Hálózati hiba: {error_type}",
     "backend.bad_key": "Hibás vagy lejárt API-kulcs",
+    "backend.quota_exceeded": "Elfogyott a DeepL-kulcs karakterkerete (HTTP {status}): adj meg új kulcsot a panelen",
     "backend.http_error": "A szolgáltatás hibát adott (HTTP {status})",
     "backend.overloaded": "A szolgáltatás túlterhelt, próbáld később",
     "backend.deepl_unsupported": "A DeepL nem fordít erre a nyelvre: {language}",

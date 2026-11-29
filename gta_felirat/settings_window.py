@@ -13,7 +13,7 @@ from typing import Callable
 from .config import BOLD_FONT_PATH, MAX_FONT_SIZE_RATIO, MIN_FONT_SIZE_RATIO, THIN_FONT_PATH, AppConfig
 from .i18n import AUTO, UI_LANGUAGES, current_language, t
 from .languages import LANGUAGES, find_language
-from .translator import KEY_ENV_VARS, TRANSLATOR_NAMES, translator_label
+from .translator import KEY_ENV_VARS, TRANSLATOR_NAMES, key_owner, translator_label
 
 STATUS_REFRESH_SECONDS = 0.5
 PERCENT = 100.0
@@ -187,9 +187,13 @@ class SettingsWindow:
         self._change({"translator": name})
 
     def _on_key(self) -> None:
-        name = self._config.translator
-        if name in KEY_ENV_VARS and self._key.get().strip():
-            self._callbacks.on_session_key(name, self._key.get().strip())
+        key = self._key.get().strip()
+        if not key:
+            return
+        # „Automatikus” fordítónál a kulcs formájából derül ki, melyik szolgáltatásé
+        name = key_owner(key) if self._config.translator == "auto" else self._config.translator
+        if name in KEY_ENV_VARS:
+            self._callbacks.on_session_key(name, key)
             self._key.set("")
 
     def _on_forget_key(self) -> None:

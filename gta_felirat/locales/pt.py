@@ -144,6 +144,7 @@ MESSAGES: dict[str, str] = {
     # Translation services
     "backend.network_error": "Erro de rede: {error_type}",
     "backend.bad_key": "Chave de API inválida ou expirada",
+    "backend.quota_exceeded": "A cota de caracteres da chave DeepL acabou (HTTP {status}): digite uma nova chave no painel",
     "backend.http_error": "O serviço retornou um erro (HTTP {status})",
     "backend.overloaded": "O serviço está sobrecarregado, tente de novo mais tarde",
     "backend.deepl_unsupported": "O DeepL não traduz para este idioma: {language}",

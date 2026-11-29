@@ -31,6 +31,7 @@ MAX_RETRY_DELAY_SECONDS = 1.0  # a szerver Retry-After kérését legfeljebb edd
 RETRYABLE_STATUS = {429, 500, 502, 503, 504, 529}
 BAD_KEY_STATUS = {401, 403}  # hibás, lejárt vagy ehhez a címhez nem jogosult kulcs
 FIRST_ERROR_STATUS = 400  # ettől felfelé a HTTP-állapot hibát jelent
+QUOTA_EXCEEDED_STATUS = 456  # DeepL: elfogyott a kulcs karakterkerete
 MS_PER_SECOND = 1000  # a naplóba ezredmásodpercben írjuk a mért időt
 CONTEXT_LINES = 3
 MAX_OUTPUT_TOKENS = 300
@@ -123,6 +124,8 @@ def _checked_json(response: requests.Response) -> dict:
     """A sikeres válasz tartalma; hibás kulcsnál és más HTTP-hibánál a felhasználónak szóló hiba."""
     if response.status_code in BAD_KEY_STATUS:
         raise BackendError(t("backend.bad_key"))
+    if response.status_code == QUOTA_EXCEEDED_STATUS:
+        raise BackendError(t("backend.quota_exceeded", status=response.status_code))
     if response.status_code >= FIRST_ERROR_STATUS:
         raise BackendError(t("backend.http_error", status=response.status_code))
     return response.json()

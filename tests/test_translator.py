@@ -2,7 +2,7 @@ import pytest
 
 from gta_felirat.backends import ClaudeBackend
 from gta_felirat.translator import (CachedTranslator, TranslationError, TranslatorChoice, create_backend,
-                                    resolve_backend_name, resolve_key, split_speaker)
+                                    key_owner, resolve_backend_name, resolve_key, split_speaker)
 
 
 class FakeBackend:
@@ -114,3 +114,14 @@ def test_session_key_wins_over_environment(monkeypatch):
 def test_backend_for_explicit_choice_is_created(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
     assert isinstance(create_backend(choice("claude", "de")), ClaudeBackend)
+
+
+@pytest.mark.parametrize("key, expected", [
+    ("0a1b2c3d-0000-1111-2222-333344445555:fx", "deepl"),
+    ("0a1b2c3d-0000-1111-2222-333344445555", "deepl"),
+    ("sk-ant-api03-abc", "claude"),
+    ("sk-proj-abc", "openai"),
+    ("sk-abc", "openai"),
+])
+def test_key_owner_is_recognised_from_the_key_format(key, expected):
+    assert key_owner(key) == expected
